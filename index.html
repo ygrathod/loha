@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Loha: gym and veg diet plan</title>
-<meta name="description" content="Gym plan with a 3D coach and a veg diet, built from your body.">
+<meta name="description" content="Home and gym workouts with a 3D coach and a veg diet, in English, Hindi and Gujarati.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#17191b">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -20,10 +20,12 @@
 <div id="toast" role="status" aria-live="polite"></div>
 <script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
 <script src="data.js"></script>
+<script src="home.js"></script>
 <script src="cues.js"></script>
 <script src="engine.js"></script>
 <script src="guide.js"></script>
 <script src="report.js"></script>
+<script src="i18n.js"></script>
 <script src="app.js"></script>
 <script type="module" src="coach/coach.js"></script>
 <script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").then(()=>navigator.serviceWorker.ready).then(r=>setTimeout(()=>r.active.postMessage("rest"),4000)).catch(()=>{});navigator.storage?.persist?.().catch(()=>{});</script>

@@ -1,6 +1,6 @@
 # Loha
 
-Gym plan with a 3D coach and a veg diet, built from your body measurements. It installs on a phone, opens full screen and works without internet. All data stays in the browser on the phone.
+Home and gym workouts with a 3D coach and a veg diet, in English, Hindi and Gujarati. It installs on a phone, opens full screen and works without internet. All data stays in the browser on the phone.
 
 ## Put it online with GitHub Pages
 

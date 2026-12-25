@@ -42,6 +42,18 @@ const NOTE={
  'kneeling-hip-flexor-stretch':()=>'One knee on the floor. Tuck your hips under and move forward a little.',
  'wall-calf-stretch':()=>'Hands on the wall, back leg straight, heel on the floor.',
  'butterfly-stretch':()=>'Put the soles of your feet together, sit tall and let your knees drop.'};
+Object.assign(NOTE,{
+ 'march-in-place':()=>'Lift your knees and swing your arms. Stay light on your feet.',
+ 'step-jack':()=>'Step to one side and raise your arms, then change sides. No jumping.',
+ 'shadow-boxing':()=>'Light, quick punches. Turn your hips and keep the other hand near your chin.',
+ 'butt-kick':()=>'Jog on the spot and bring your heels toward your hips.',
+ 'high-knees':()=>'Run on the spot and bring your knees up to hip height.',
+ 'jumping-jack':()=>'Jump your feet out as your arms go up. Land softly.',
+ 'mountain-climber':()=>'Hands under your shoulders. Bring one knee forward at a time and keep your hips low.',
+ 'skater-hop':()=>'Jump gently from side to side and land on one foot.',
+ burpee:()=>'Hands down, step or jump back, come forward and stand tall. Go at your own speed.',
+ 'bodyweight-good-morning':()=>'Soft knees and flat back. Push your hips back, then stand tall.',
+ 'surya-namaskar':()=>'Move slowly from pose to pose. Breathe in when you open up, breathe out when you fold.'});
 const note=(p,e)=>(NOTE[e.s]?.(p,e.ph)||'')+(e.two?' Change sides halfway.':'');
 
 /* ---------- suggested weight ----------
@@ -75,7 +87,7 @@ function suggest(e,p,c,logs,o={}){
   if(u!=='rep')return null;
   const fill=f=>Array.from({length:n},(_,i)=>f(i)),up=(i)=>Math.min(e.hi,Math.max(e.lo,((a.sets[i]||a.sets[a.sets.length-1])[1]||e.lo)+1));
   if(!W.E.loaded(x)||!BASE[e.s]){const as=x.t==='assisted_bodyweight',h=as?round(p.kg*[.5,.35,.2][(p.lv||1)-1]/5)*5:0;
-    return{w:null,help:h,reps:fill(i=>a?up(i):Math.min(e.hi,e.lo+(i?0:2))),kind:a?'last':'first',why:as?`Set the machine’s help to about ${h} kg. More help makes it easier.`:a?'One more rep than last time, if your form stays clean.':'Stop when you could still do about 2 more.'}}
+    return{w:null,help:h,reps:fill(i=>a?up(i):Math.min(e.hi,e.lo+(i&&!e.hm?0:2))),kind:a?'last':'first',why:as?`Set the machine’s help to about ${h} kg. More help makes it easier.`:a?'One more rep than last time, if your form stays clean.':'Stop when you could still do about 2 more.'}}
   const each=x.e==='Dumbbell'&&!ONE.has(x.s)?1:0,top=q=>q&&q.sets.length>=Math.min(n,e.sets)&&q.sets.every(s=>s[1]>=e.hi),wt=a?Math.max(...a.sets.map(s=>s[0]||0)):0;
   if(a&&wt>0){const at=a.sets.filter(s=>s[0]===wt),avg=at.reduce((t,s)=>t+s[1],0)/at.length;let w=wt,k='same',why='Same weight as last time. Try one more rep on each set.',reps=fill(up);
     if(o.light)[w,k,why,reps]=[Math.min(wt,snap(x,wt*.9)),'light','Lighter week: a little less weight, so your body can recover.',fill(()=>e.lo)];

@@ -1,7 +1,7 @@
 {
  "name": "Loha",
  "short_name": "Loha",
- "description": "Gym plan with a 3D coach and a veg diet, built from your body.",
+ "description": "Home and gym workouts with a 3D coach and a veg diet, in English, Hindi and Gujarati.",
  "id": "./",
  "start_url": "./",
  "scope": "./",
