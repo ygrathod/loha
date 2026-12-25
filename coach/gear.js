@@ -1,0 +1,55 @@
+/* Gym equipment built from simple solids. Each maker adds meshes to the stage and may return an update run every frame. */
+import {THREE,V,A,D} from './rig.js';
+const M=(c,r=.6,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+export const MAT={steel:M('#c3c8cc',.28,.9),frame:M('#3a4046',.5,.35),rub:M('#17191b',.8),pad:M('#23272b',.55),red:M('#cf2436',.5),blue:M('#1c5cc8',.5),yel:M('#f3b80c',.5),wood:M('#b98a56',.8),wall:M('#8b9196',.95),mat:M('#2f5f8f',.9),band:M('#cf2436',.6),rope:M('#d9cdb0',.9),cable:M('#0d0e0f',.5),white:M('#e8e6df',.7)};
+const cyl=(r,l,m,seg=20)=>{const g=new THREE.CylinderGeometry(r,r,l,seg),o=new THREE.Mesh(g,m);o.castShadow=o.receiveShadow=true;return o};
+function rbox(x,y,z,m,r=.02){const s=new THREE.Shape(),a=x/2-r,b=y/2-r;s.moveTo(-a,-b-r);s.lineTo(a,-b-r);s.absarc(a,-b,r,-Math.PI/2,0);s.lineTo(a+r,b);s.absarc(a,b,r,0,Math.PI/2);s.lineTo(-a,b+r);s.absarc(-a,b,r,Math.PI/2,Math.PI);s.lineTo(-a-r,-b);s.absarc(-a,-b,r,Math.PI,Math.PI*1.5);const bv=Math.min(r,.012),g=new THREE.ExtrudeGeometry(s,{depth:Math.max(.001,z-2*bv),bevelEnabled:true,bevelSize:bv,bevelThickness:bv,bevelOffset:-bv,bevelSegments:2,curveSegments:4});g.translate(0,0,-(z-2*bv)/2);const o=new THREE.Mesh(g,m);o.castShadow=o.receiveShadow=true;return o}
+const UP=V(0,1,0);
+const span=(o,a,b,len=1)=>{const d=b.clone().sub(a),l=d.length()||1e-4;o.position.copy(a).addScaledVector(d,.5);o.quaternion.setFromUnitVectors(UP,d.divideScalar(l));o.scale.set(1,l/len,1)};
+const axis=(o,p,d)=>{o.position.copy(p);o.quaternion.setFromUnitVectors(UP,d.clone().normalize())};
+const beam=(S,a,b,r=.028,m=MAT.frame)=>{const o=cyl(r,1,m,12);span(o,A(a),A(b));S.add(o);return o};
+const pad=(S,p,s,rx=0,m=MAT.pad)=>{const o=rbox(s[0],s[1],s[2],m,.03);o.position.set(...p);o.rotation.x=rx*D;S.add(o);return o};
+const mid=c=>c.L.g.clone().add(c.R.g).multiplyScalar(.5);
+const plate=(r,m=MAT.rub,t=.035)=>{const g=new THREE.Group(),a=cyl(r,t,m,36),b=cyl(r*.62,t*1.12,MAT.frame,30),c=cyl(.028,t*1.4,MAT.steel);g.add(a,b,c);return g};
+function barbell(len=1.9,r=.225,ms=[MAT.red],col=MAT.steel){const g=new THREE.Group();g.add(cyl(.014,len,col));for(const s of[-1,1]){const sl=cyl(.024,.3,col);sl.position.y=s*(len/2-.15);g.add(sl);ms.forEach((m,i)=>{const p=plate(r-(i*.045),m);p.position.y=s*(len/2-.26+i*.042);g.add(p)})}return g}
+function dumbbell(s=1){const g=new THREE.Group();g.add(cyl(.016,.14,MAT.steel));for(const k of[-1,1]){const a=cyl(.052*s,.05,MAT.rub,6);a.position.y=k*.092;const b=cyl(.044*s,.025,MAT.rub,6);b.position.y=k*.128;g.add(a,b)}return g}
+export const GEAR={
+ bar(S,o={}){const b=barbell(o.len||1.9,o.r||.225,o.m||[MAT.red,MAT.rub]);S.add(b);return c=>{axis(b,mid(c),c.L.g.clone().sub(c.R.g));if(o.at)b.position.copy(o.at(c))}},
+ barAt(S,o){const b=barbell(o.len||1.9,o.r||.225,o.m||[MAT.red,MAT.rub]);S.add(b);return c=>axis(b,o.at(c),V(1,0,0))},
+ smith(S,o={}){const b=barbell(1.75,.2,[MAT.rub]);S.add(b);const z=o.z||0;for(const s of[-1,1]){beam(S,[s*.62,0,z],[s*.62,2.25,z],.02,MAT.steel);beam(S,[s*.62,.03,z-.5],[s*.62,.03,z+.5],.035);beam(S,[s*.62,2.25,z-.4],[s*.62,2.25,z+.1],.035)}beam(S,[-.62,2.25,z-.4],[.62,2.25,z-.4],.035);for(const s of[-1,1])beam(S,[s*.62,0,z-.4],[s*.62,2.25,z-.4],.035);return c=>{const p=o.at?o.at(c):mid(c);p.z=z;p.x=0;axis(b,p,V(1,0,0))}},
+ ez(S){const b=barbell(1.15,.13,[MAT.rub]);S.add(b);return c=>axis(b,mid(c),c.L.g.clone().sub(c.R.g))},
+ db(S,o={}){const w=(o.w||'LR').split('').map(k=>{const d=dumbbell(o.s||1);S.add(d);return[k,d]});return c=>w.forEach(([k,d])=>axis(d,c[k].g,c[k].a))},
+ dbc(S,o={}){const d=dumbbell(1.35);S.add(d);return c=>{const m=mid(c);axis(d,m,o.d?A(o.d):c.L.a);if(o.off)d.position.add(A(o.off))}},
+ plate(S,o={}){const p=plate(o.r||.18,MAT.rub,.04);S.add(p);return c=>{const m=mid(c),n=c.L.g.clone().sub(c.R.g).cross(c.L.a.clone().add(c.R.a)).normalize();axis(p,m,n)}},
+ kb(S,o={}){const g=new THREE.Group(),b=new THREE.Mesh(new THREE.SphereGeometry(.1,24,18),MAT.rub);b.position.y=.135;b.castShadow=true;const h=new THREE.Mesh(new THREE.TorusGeometry(.055,.015,10,24),MAT.steel);h.scale.set(1,1.05,1);h.position.y=.03;g.add(b,h);S.add(g);const k=o.k||'B';return c=>{const p=k==='B'?mid(c):c[k].g,f=k==='B'?c.L.f.clone().add(c.R.f).normalize():c[k].f;axis(g,p,o.down?V(0,-1,0):f)}},
+ bench(S,o={}){const y=o.y||.44,a=o.a||0,z=o.z||0;pad(S,[0,y-.04,z+(a?.02:-.38)],[.3,.08,a?.42:1.18]);if(a){const L=.82,r=a*D,pz=z-.17,p=pad(S,[0,y-.035+Math.sin(r)*L/2,pz-Math.cos(r)*L/2],[.3,.08,L],a);beam(S,[0,.3,pz-.1],[0,y+Math.sin(r)*L*.55-.05,pz-Math.cos(r)*L*.55],.025)}
+   beam(S,[0,.04,z-.75],[0,.04,z+.15],.03);beam(S,[-.22,.03,z+.12],[.22,.03,z+.12],.03);beam(S,[-.22,.03,z-.78],[.22,.03,z-.78],.03);beam(S,[0,.04,z+.08],[0,y-.08,z+.08],.03);beam(S,[0,.04,z-.7],[0,a?y-.1:y-.08,z-.3],.03)},
+ benchX(S,o={}){const y=o.y||.42;pad(S,[0,y-.04,o.z],[1.1,.08,.3]);for(const s of[-1,1])beam(S,[s*.42,0,o.z],[s*.42,y-.06,o.z],.03)},
+ benchS(S,o={}){const y=o.y||.44,x=o.x||0,z=o.z||0;const p=rbox(.3,.08,1.15,MAT.pad,.03);p.position.set(x,y-.04,z);S.add(p);for(const s of[-1,1])beam(S,[x,0,z+s*.42],[x,y-.06,z+s*.42],.03);for(const s of[-1,1])beam(S,[x-.2,.03,z+s*.42],[x+.2,.03,z+s*.42],.03)},
+ seat(S,o={}){const y=o.y||.46,z=o.z||0,b=o.b??8;pad(S,[0,y-.04,z+.05],[.36,.08,.42]);if(!o.nb){const L=o.L||.72,r=(90-b)*D;pad(S,[0,y+.05+Math.sin(r)*L/2,z-.16-Math.cos(r)*L/2],[.32,.07,L],90-b)}beam(S,[0,0,z],[0,y-.07,z],.04);beam(S,[0,.03,z-.5],[0,.03,z+.4],.04);if(!o.ns)GEAR.stack(S,{p:[0,0,z-.62]})},
+ stack(S,o){const[x,,z]=o.p,h=o.h||1.5;for(const s of[-1,1]){beam(S,[x+s*.17,0,z],[x+s*.17,h,z],.026)}beam(S,[x-.17,h,z],[x+.17,h,z],.026);beam(S,[x-.22,.03,z],[x+.22,.03,z],.035);const n=9;for(let i=0;i<n;i++){const p=rbox(.26,.045,.12,MAT.rub,.006);p.position.set(x,.1+i*.052,z);S.add(p)}beam(S,[x,.1,z],[x,h,z],.008,MAT.steel)},
+ lever(S,o){ // arms from a pivot to each hand
+   const l=['L','R'].filter(k=>!o.only||o.only===k).map(k=>{const s=k==='L'?1:-1,a=cyl(.022,1,MAT.frame,12),h=cyl(.017,.15,MAT.rub,12);S.add(a,h);return[k,A([o.p[0]*s,o.p[1],o.p[2]]),a,h,s]});return c=>l.forEach(([k,p,a,h,s])=>{const g=c[k].g.clone().addScaledVector(V(s,0,0),o.out??.07);span(a,p,g);axis(h,c[k].g,c[k].a)})},
+ col(S,o){const[x,,z]=o.p;beam(S,[x,0,z],[x,o.h||2.2,z],.04);beam(S,[x-.25,.03,z],[x+.25,.03,z],.04);beam(S,[x,.03,z-.25],[x,.03,z+.25],.04);const w=rbox(.24,.5,.13,MAT.rub,.01);w.position.set(x,.32,z-(o.b||.12));S.add(w)},
+ cable(S,o){ // pulley point -> hand(s); grip: bar, rope, v, one, cuff
+   const at=A(o.at),pu=cyl(.04,.03,MAT.steel);pu.rotation.z=Math.PI/2;pu.position.copy(at);S.add(pu);if(o.col!==0)GEAR.col(S,{p:o.col||[o.at[0],0,o.at[2]-(o.at[2]>0?-.06:.06)],b:o.at[2]>0?-.12:.12});const w=cyl(.0055,1,MAT.cable,6);S.add(w);let h,t=o.to?'none':o.t||'bar';if(t==='bar'){h=cyl(.014,o.len||.55,MAT.steel);S.add(h)}else if(t==='one'){h=cyl(.017,.13,MAT.rub);S.add(h)}else if(t==='v'){h=[cyl(.016,.14,MAT.rub),cyl(.016,.14,MAT.rub),cyl(.008,1,MAT.steel,8),cyl(.008,1,MAT.steel,8)];S.add(...h)}else if(t==='rope'){h=[cyl(.017,1,MAT.rope,10),cyl(.017,1,MAT.rope,10),new THREE.Mesh(new THREE.SphereGeometry(.028,12,10),MAT.rub),new THREE.Mesh(new THREE.SphereGeometry(.028,12,10),MAT.rub)];S.add(...h)}
+   return c=>{if(o.to){span(w,at,o.to(c));return}if(t==='one'){const k=o.k||'R';axis(h,c[k].g,c[k].a);span(w,at,c[k].g);return}const m=mid(c);if(t==='bar'){axis(h,m,c.L.g.clone().sub(c.R.g));span(w,at,m);return}const j=m.clone().add(at.clone().sub(m).normalize().multiplyScalar(t==='v'?.12:.17));span(w,at,j);['L','R'].forEach((k,i)=>{if(t==='v'){axis(h[i],c[k].g,c[k].a);span(h[i+2],j,c[k].g)}else{const d=c[k].g.clone().sub(j).normalize(),e=c[k].g.clone().addScaledVector(d,.07);span(h[i],j,e);h[i+2].position.copy(e)}})}},
+ pull(S,o={}){const y=o.y||2.25,w=o.w||.75,b=cyl(.016,w*2,MAT.steel);b.rotation.z=Math.PI/2;b.position.set(0,y,o.z||0);S.add(b);for(const s of[-1,1]){beam(S,[s*w,0,(o.z||0)-.0],[s*w,y+.04,o.z||0],.035);beam(S,[s*w,.03,(o.z||0)-.45],[s*w,.03,(o.z||0)+.45],.035)}if(o.par)for(const s of[-1,1]){const q=cyl(.016,.4,MAT.steel);q.rotation.x=Math.PI/2;q.position.set(s*o.par,y,.0);S.add(q)}},
+ dip(S,o={}){const y=o.y||1.12,x=o.x||.3;for(const s of[-1,1]){const q=cyl(.018,.6,MAT.steel);q.rotation.x=Math.PI/2;q.position.set(s*x,y,.12);S.add(q);beam(S,[s*x,0,-.16],[s*x,y,-.16],.032);beam(S,[s*x,.03,-.4],[s*x,.03,.4],.032)}beam(S,[-x,.5,-.16],[x,.5,-.16],.028)},
+ box(S,o){const b=rbox(o.s[0],o.s[1],o.s[2],MAT[o.m||'wood'],.012);b.position.set(...o.p);if(o.rx)b.rotation.x=o.rx*D;S.add(b)},
+ pad(S,o){pad(S,o.p,o.s,o.rx||0,MAT[o.m||'pad'])},beam(S,o){beam(S,o.a,o.b,o.r,MAT[o.m||'frame'])},
+ mat(S,o={}){const b=rbox(.68,1.95,.016,MAT.mat,.02);b.rotation.x=-Math.PI/2;if(o.x)b.rotation.z=Math.PI/2;b.position.set(0,.004,o.z||0);b.castShadow=false;S.add(b)},
+ wall(S,o={}){const b=rbox(o.w||2,2.4,.08,MAT.wall,.005);b.position.set(o.x||0,1.2,o.z);if(o.r)b.rotation.y=o.r*D;b.castShadow=false;S.add(b)},
+ door(S,o={}){for(const s of[-1,1]){const b=rbox(.1,2.15,.14,MAT.wood,.01);b.position.set(s*(o.w||.48),1.08,o.z||0);S.add(b)}const t=rbox((o.w||.48)*2+.2,.1,.14,MAT.wood,.01);t.position.set(0,2.18,o.z||0);S.add(t)},
+ chair(S,o){const[x,y,z]=o.p;const t=rbox(.44,.05,.42,MAT.wood,.02);t.position.set(x,y-.025,z);S.add(t);const b=o.back??-1;for(const a of[-1,1])for(const c of[-1,1])beam(S,[x+a*.18,0,z+c*.17],[x+a*.18,c===b?y+.45:y-.04,z+c*.17],.02,MAT.wood);const r=rbox(.4,.2,.03,MAT.wood,.02);r.position.set(x,y+.35,z+b*.17);S.add(r)},
+ ball(S,o){const b=new THREE.Mesh(new THREE.SphereGeometry(o.r,36,26),MAT.blue);b.castShadow=true;b.position.set(...o.p);S.add(b);return o.at?c=>{const p=o.at(c);b.position.set(p.x,o.r,p.z);b.rotation.x=p.z/o.r}:null},
+ wheel(S){const w=cyl(.09,.05,MAT.rub,30),h=cyl(.013,.34,MAT.steel);S.add(w,h);return c=>{const m=mid(c);axis(w,m,V(1,0,0));axis(h,m,V(1,0,0))}},
+ band(S,o){const m=o.pts().length-1,l=Array.from({length:m},()=>{const w=cyl(o.r||.009,1,MAT.band,8);S.add(w);return w});return c=>{const p=o.pts(c);l.forEach((w,i)=>span(w,p[i],p[i+1]))}},
+ line(S,o){const l=[];for(let i=0;i<(o.n||1);i++){const w=cyl(o.r||.012,1,MAT[o.m||'rope'],8);S.add(w);l.push(w)}return(c,u)=>{const p=o.pts(c,u);l.forEach((w,i)=>{w.visible=!!p[i+1];if(p[i+1])span(w,p[i],p[i+1])})}},
+ roll(S,o){ // foam roller that follows a body point, with an arm to a pivot
+   const r=cyl(o.r||.055,o.len||.42,MAT.pad,20);S.add(r);let a;if(o.piv){a=cyl(.02,1,MAT.frame,10);S.add(a)}return c=>{const p=o.at(c);axis(r,p,V(1,0,0));if(a){const q=A(o.piv);span(a,q,V(q.x,p.y,p.z))}}},
+ plateF(S,o){pad(S,o.p,[o.w||.6,.04,o.h||.5],o.rx,MAT.frame);if(o.sl)beam(S,o.sl[0],o.sl[1],.03);if(o.mv){const p=S.children[S.children.length-1-(o.sl?1:0)];return c=>{const d=o.mv(c);p.position.copy(d)}}},
+ sled(S,o){const g=new THREE.Group();o.mk(g,{pad,beam,rbox,cyl,MAT,plate});S.add(g);return c=>{const p=o.at(c);g.position.copy(p)}},
+ free(S,o){return o.f(S,{pad:(...a)=>pad(S,...a),beam:(...a)=>beam(S,...a),rbox,cyl,MAT,plate,span,axis,V,A,D,THREE,barbell,dumbbell,mid})},
+};
+export {mid,span,axis,cyl,rbox,beam,plate};

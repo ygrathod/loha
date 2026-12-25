@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Loha: gym and veg diet plan</title>
+<meta name="description" content="Gym plan with a 3D coach and a veg diet, built from your body.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#17191b">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Loha">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="app.css">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+</head><body>
+<main id="app"><section class="boot"><h1>Loha</h1><p>Loading your plan</p></section></main>
+<nav id="nav" aria-label="Main" hidden></nav>
+<div id="sheet" role="dialog" aria-modal="true" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
+<script src="data.js"></script>
+<script src="cues.js"></script>
+<script src="engine.js"></script>
+<script src="guide.js"></script>
+<script src="report.js"></script>
+<script src="app.js"></script>
+<script type="module" src="coach/coach.js"></script>
+<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").then(()=>navigator.serviceWorker.ready).then(r=>setTimeout(()=>r.active.postMessage("rest"),4000)).catch(()=>{});navigator.storage?.persist?.().catch(()=>{});</script>
+</body></html>
